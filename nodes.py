@@ -1,4 +1,5 @@
 import av
+import cv2
 import torch
 
 _VIDEO_ON_END_MODES = ["loop", "stop"]
@@ -213,14 +214,95 @@ class DetectMovingArea:
         return (mask,)
 
 
+class CameraCapture:
+    """
+    Captures a single frame straight from a camera attached to the machine
+    running the ComfyUI server, via OpenCV (cv2.VideoCapture) - not the
+    browser. Core's Webcam Capture asks the *client* browser for a camera
+    (navigator.mediaDevices.getUserMedia) and stacks a live preview and the
+    captured-image widget in the node itself, which makes the node quite
+    tall; this node just outputs IMAGE like any other source node, so
+    previewing is a separate Preview Image node downstream if wanted.
+
+    Note the resulting difference for remote setups: this opens a camera on
+    the *server* machine, whereas core's node captures on whichever machine
+    the browser is running on. For a local install they're the same
+    machine, so it's not a concern.
+
+    Keeps the capture device open across runs (same instance-cache pattern
+    as Video Frame Reader) - only reopened if device_index changes. A few
+    frames are read and discarded right after opening, since most cameras'
+    auto-exposure/auto-white-balance hasn't settled yet on the very first
+    frame.
+
+    IS_CHANGED returns NaN so every Queue grabs a fresh frame instead of
+    replaying the first cached result.
+    """
+
+    _WARMUP_FRAMES = 5
+
+    def __init__(self):
+        self.device_index = None
+        self.capture = None
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "device_index": ("INT", {"default": 0, "min": 0, "max": 10, "step": 1}),
+                "width": ("INT", {"default": 0, "min": 0, "max": 8192, "step": 1}),
+                "height": ("INT", {"default": 0, "min": 0, "max": 8192, "step": 1}),
+            }
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
+    FUNCTION = "execute"
+    CATEGORY = "KULab/Video"
+
+    @classmethod
+    def IS_CHANGED(cls, device_index, width, height):
+        return float("nan")
+
+    def _open(self, device_index):
+        if self.capture is not None:
+            self.capture.release()
+        capture = cv2.VideoCapture(device_index)
+        if not capture.isOpened():
+            raise RuntimeError(f"Could not open camera {device_index}")
+        for _ in range(self._WARMUP_FRAMES):
+            capture.read()
+        self.capture = capture
+        self.device_index = device_index
+
+    def execute(self, device_index, width, height):
+        if self.capture is None or device_index != self.device_index:
+            self._open(device_index)
+
+        ok, frame = self.capture.read()
+        if not ok:
+            raise RuntimeError(f"Failed to read a frame from camera {device_index}")
+
+        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        if width > 0 or height > 0:
+            target_w = width if width > 0 else frame.shape[1]
+            target_h = height if height > 0 else frame.shape[0]
+            frame = cv2.resize(frame, (target_w, target_h))
+
+        tensor = torch.from_numpy(frame).float() / 255.0
+        return (tensor.unsqueeze(0),)
+
+
 NODE_CLASS_MAPPINGS = {
     "KU_VideoFrameReader": VideoFrameReader,
     "KU_FrameDelay": FrameDelay,
     "KU_DetectMovingArea": DetectMovingArea,
+    "KU_CameraCapture": CameraCapture,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "KU_VideoFrameReader": "Video Frame Reader",
     "KU_FrameDelay": "Frame Delay",
     "KU_DetectMovingArea": "DetectMovingArea",
+    "KU_CameraCapture": "Camera Capture",
 }

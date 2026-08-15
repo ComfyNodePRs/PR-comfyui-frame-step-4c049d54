@@ -1,10 +1,10 @@
 # ComfyUI-Frame-Step
 
-Step through a VIDEO one frame at a time, delay a frame for frame differencing, and detect the moving area between two frames.
+Step through a VIDEO one frame at a time, delay a frame for frame differencing, detect the moving area between two frames, and capture straight from a server-side camera.
 
 ![Workflow3](images/workflow3.png)
 
-This package provides teaching nodes for temporal/motion video processing in ComfyUI: reading a video frame-by-frame without decoding the whole thing into memory, a one-step delay line for frame-to-frame comparisons, and a ready-made motion-detection mask.
+This package provides teaching nodes for temporal/motion video processing in ComfyUI: reading a video frame-by-frame without decoding the whole thing into memory, a one-step delay line for frame-to-frame comparisons, a ready-made motion-detection mask, and a lightweight live-camera source.
 
 ---
 
@@ -15,6 +15,7 @@ This package provides teaching nodes for temporal/motion video processing in Com
 - Configurable end-of-video behavior: loop back to the start, or stop with a clear error
 - A one-frame delay line (`z^-1`), the building block for frame-to-frame differencing and motion detection
 - A ready-made motion-detection mask (luma-weighted difference, threshold, optional dilation) bundling what would otherwise take several separate nodes
+- `Camera Capture` grabs a frame directly from a camera on the machine running the ComfyUI server (via OpenCV), instead of asking the browser for one like core's Webcam Capture does - no stacked live-preview/captured-image widgets, just a plain `IMAGE` output, so it drops straight into any workflow built around Video Frame Reader
 
 ---
 
@@ -25,12 +26,15 @@ This package provides teaching nodes for temporal/motion video processing in Com
 - Video Frame Reader
 - Frame Delay
 - DetectMovingArea
+- Camera Capture
 
 ---
 
 ## Sample Workflows
 
 Sample input video is included in the `examples` folder. Copy it to your ComfyUI `input` folder.
+
+`Camera Capture` is a drop-in swap for `Video Frame Reader` in every lesson below (same `IMAGE` output) - useful if a live camera is more convenient than a sample video, or if core's Webcam Capture isn't working for you.
 
 ### Lesson 1. Video Frame Reader
 

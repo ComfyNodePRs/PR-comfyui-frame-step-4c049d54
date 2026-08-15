@@ -1,9 +1,9 @@
 [project]
 name = "comfyui-frame-step"
-description = "Step through a VIDEO one frame at a time, delay a frame for frame differencing, and detect the moving area between two frames."
-version = "1.0.0"
+description = "Step through a VIDEO one frame at a time, delay a frame for frame differencing, detect the moving area between two frames, and capture straight from a server-side camera."
+version = "1.1.0"
 license = { file = "LICENSE" }
-dependencies = ["av"]
+dependencies = ["av", "opencv-python-headless"]
 
 [project.urls]
 Repository = "https://github.com/NobutakaKuroki/comfyui-frame-step"
