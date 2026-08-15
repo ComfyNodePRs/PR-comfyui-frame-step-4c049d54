@@ -90,7 +90,7 @@ Restart ComfyUI after installation.
 
 ## Companion Packages
 
-Lesson 5 (Frame Difference) uses `Image Subtract` / `Preview Signed Image` from [comfyui-signed-image](../comfyui-signed-image) - install it alongside this package to run that workflow. The other five lessons only need ComfyUI core nodes.
+Lesson 5 (Frame Difference) uses `Image Subtract` / `Preview Signed Image` from [comfyui-signed-image](https://github.com/NobutakaKuroki/comfyui-signed-image) - install it alongside this package to run that workflow. The other five lessons only need ComfyUI core nodes.
 
 ---
 
