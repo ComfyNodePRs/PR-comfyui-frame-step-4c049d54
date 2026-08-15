@@ -1,0 +1,13 @@
+[project]
+name = "comfyui-frame-step"
+description = "Step through a VIDEO one frame at a time, delay a frame for frame differencing, and detect the moving area between two frames."
+version = "1.0.0"
+license = { file = "LICENSE" }
+dependencies = ["av"]
+
+[project.urls]
+Repository = "https://github.com/NobutakaKuroki/comfyui-frame-step"
+
+[tool.comfy]
+PublisherId = "nobutakakuroki"
+DisplayName = "ComfyUI-Frame-Step"
